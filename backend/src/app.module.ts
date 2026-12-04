@@ -1,7 +1,20 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
+import { ENTITIES } from './entities';
 
 @Module({
+  imports: [
+    // SQLite gør det nemt at komme i gang (ingen database-server).
+    // Skift til Postgres senere ved at ændre type + forbindelsesoplysninger.
+    TypeOrmModule.forRoot({
+      type: 'better-sqlite3',
+      database: 'red-maden.sqlite',
+      entities: ENTITIES,
+      synchronize: true, // opretter tabellerne automatisk – kun til udvikling
+    }),
+    TypeOrmModule.forFeature(ENTITIES),
+  ],
   controllers: [AppController],
 })
 export class AppModule {}
