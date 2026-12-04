@@ -1,0 +1,4 @@
+# Ens linjeskift (LF) på Windows, Mac og Linux – så patches altid kan anvendes
+* text=auto eol=lf
+*.png binary
+*.ico binary

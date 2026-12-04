@@ -1,0 +1,10 @@
+# Afhængigheder og builds
+node_modules
+dist/
+.next/
+.expo/
+
+# Lokale filer
+.env
+*.sqlite
+.DS_Store
