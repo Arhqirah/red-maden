@@ -2,7 +2,8 @@ import { BlurTargetView, BlurView } from 'expo-blur';
 import { StatusBar } from 'expo-status-bar';
 import { LogOut, Store, Ticket } from 'lucide-react-native';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { loadToken, saveToken } from './src/api';
 import { LoginScreen } from './src/LoginScreen';
 import { useReduceTransparency } from './src/motion';
@@ -13,6 +14,16 @@ import { colors, s } from './src/theme';
 type Tab = 'offers' | 'reservations';
 
 export default function App() {
+  // SafeAreaProvider måler notch, statusbar og telefonens navigationsbjælke
+  return (
+    <SafeAreaProvider>
+      <Main />
+    </SafeAreaProvider>
+  );
+}
+
+function Main() {
+  const insets = useSafeAreaInsets();
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const [tab, setTab] = useState<Tab>('offers');
   const reduceTransparency = useReduceTransparency();
@@ -30,7 +41,7 @@ export default function App() {
   if (loggedIn === null) return null;
 
   return (
-    <View style={[s.screen, { paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight : 54 }]}>
+    <View style={[s.screen, { paddingTop: insets.top + 6 }]}>
       <StatusBar style="dark" />
       {!loggedIn ? (
         <LoginScreen onLogin={() => setLoggedIn(true)} />
@@ -63,7 +74,8 @@ export default function App() {
             indholdet bagved. Med "Reducer gennemsigtighed" bliver den massiv i stedet.
           */}
           <View
-            style={{ position: 'absolute', left: 16, right: 16, bottom: Platform.OS === 'ios' ? 28 : 12 }}
+            // Over telefonens egen navigationsbjælke/home-indikator – ikke bag den
+            style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 12 }}
           >
             <View accessibilityRole="tablist" style={{ borderRadius: 22, overflow: 'hidden' }}>
               {/* Lag 1: blur af indholdet bagved */}

@@ -2,11 +2,13 @@ import * as Haptics from 'expo-haptics';
 import { CheckCircle2, Clock, Leaf, PiggyBank, Sprout, XCircle } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Reservation, Stats, api, time } from './api';
 import { SpringIn } from './motion';
 import { TAB_BAR_SPACE, colors, s } from './theme';
 
 export function ReservationsScreen() {
+  const insets = useSafeAreaInsets();
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(false);
@@ -56,7 +58,7 @@ export function ReservationsScreen() {
     <FlatList
       data={reservations}
       keyExtractor={(r) => String(r.id)}
-      contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: TAB_BAR_SPACE }}
+      contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
       ListHeaderComponent={
         stats ? (

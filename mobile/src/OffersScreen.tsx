@@ -2,11 +2,13 @@ import * as Haptics from 'expo-haptics';
 import { Clock, MapPin, ShoppingBag } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { io } from 'socket.io-client';
 import { API_URL, Offer, api, time } from './api';
 import { TAB_BAR_SPACE, colors, s } from './theme';
 
 export function OffersScreen({ onReserved }: { onReserved: () => void }) {
+  const insets = useSafeAreaInsets();
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -67,7 +69,7 @@ export function OffersScreen({ onReserved }: { onReserved: () => void }) {
     <FlatList
       data={offers}
       keyExtractor={(o) => String(o.id)}
-      contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: TAB_BAR_SPACE }}
+      contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
       ListEmptyComponent={
         <View style={s.tile}>
