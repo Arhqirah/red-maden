@@ -3,12 +3,13 @@
 import { Croissant, Leaf, LogOut, Plus, ShoppingBag, Sprout, Tag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { io } from "socket.io-client";
 import { Counter } from "@/components/Counter";
 import { CreateOfferForm } from "@/components/CreateOfferForm";
 import { CreateStoreForm } from "@/components/CreateStoreForm";
 import { OfferCard } from "@/components/OfferCard";
 import { StatTile } from "@/components/StatTile";
-import { Offer, Reservation, Store, api, getToken, setToken } from "@/lib/api";
+import { API_URL, Offer, Reservation, Store, api, getToken, setToken } from "@/lib/api";
 import { num } from "@/lib/format";
 
 /** Samme faktor som i backenden (reservations.ts) – find en kilde til rapporten */
@@ -19,6 +20,8 @@ export default function DashboardPage() {
   const [store, setStore] = useState<Store | null>(null);
   const [offers, setOffers] = useState<Offer[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [newIds, setNewIds] = useState<number[]>([]);
+  const [announcement, setAnnouncement] = useState("");
 
   const loadData = useCallback(async (s: Store) => {
     const [o, r] = await Promise.all([
@@ -40,6 +43,25 @@ export default function DashboardPage() {
       })
       .catch(() => router.replace("/"));
   }, [router, loadData]);
+
+  // Realtid: nye reservationer fra appen dukker op her
+  useEffect(() => {
+    if (!store) return;
+    const socket = io(API_URL);
+    socket.emit("joinStore", store.id);
+    socket.on("reservation.created", (r: Reservation) => {
+      setReservations((prev) => [r, ...prev]);
+      setNewIds((prev) => [...prev, r.id]);
+      setAnnouncement(`Ny reservation: ${r.quantity} × ${r.offer.title} til ${r.user?.name ?? "en kunde"}`);
+    });
+    socket.on("reservation.updated", () => loadData(store));
+    socket.on("offer.updated", (o: Offer) =>
+      setOffers((prev) => prev.map((x) => (x.id === o.id ? { ...x, ...o } : x))),
+    );
+    return () => {
+      socket.disconnect();
+    };
+  }, [store, loadData]);
 
   function logout() {
     setToken(null);
@@ -80,8 +102,10 @@ export default function DashboardPage() {
           </button>
         </header>
 
+        <p className="visually-hidden" aria-live="polite">{announcement}</p>
+
         <div className="bento">
-          <Counter waiting={waiting} newIds={[]} onDone={() => loadData(store)} />
+          <Counter waiting={waiting} newIds={newIds} onDone={() => loadData(store)} />
 
           <StatTile icon={<Sprout size={18} />} label="Mad reddet" value={num(kgSaved)} unit="kg" />
           <StatTile icon={<ShoppingBag size={18} />} label="Venter på afhentning" value={String(waiting.length)} />
