@@ -1,7 +1,8 @@
 import { Clock, MapPin, ShoppingBag } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
-import { Offer, api, time } from './api';
+import { AccessibilityInfo, Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { io } from 'socket.io-client';
+import { API_URL, Offer, api, time } from './api';
 import { colors, s } from './theme';
 
 export function OffersScreen({ onReserved }: { onReserved: () => void }) {
@@ -23,6 +24,23 @@ export function OffersScreen({ onReserved }: { onReserved: () => void }) {
 
   useEffect(() => {
     load();
+
+    // Realtid: nye tilbud fra butikkernes hjemmeside dukker op her med det samme
+    const socket = io(API_URL);
+    socket.on('offer.created', (o: Offer) => {
+      setOffers((prev) => [o, ...prev]);
+      AccessibilityInfo.announceForAccessibility(`Nyt tilbud: ${o.title} fra ${o.store?.name ?? 'en butik'}`);
+    });
+    socket.on('offer.updated', (o: Offer) =>
+      setOffers((prev) =>
+        prev
+          .map((x) => (x.id === o.id ? { ...x, ...o } : x))
+          .filter((x) => x.status === 'ACTIVE' && x.quantityLeft > 0),
+      ),
+    );
+    return () => {
+      socket.disconnect();
+    };
   }, [load]);
 
   async function reserve(offer: Offer) {
