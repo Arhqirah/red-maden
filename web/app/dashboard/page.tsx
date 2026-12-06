@@ -1,8 +1,9 @@
 "use client";
 
-import { Croissant, Leaf, LogOut, ShoppingBag, Sprout, Tag } from "lucide-react";
+import { Croissant, Leaf, LogOut, Plus, ShoppingBag, Sprout, Tag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { CreateOfferForm } from "@/components/CreateOfferForm";
 import { CreateStoreForm } from "@/components/CreateStoreForm";
 import { OfferCard } from "@/components/OfferCard";
 import { StatTile } from "@/components/StatTile";
@@ -83,18 +84,26 @@ export default function DashboardPage() {
           <StatTile icon={<Leaf size={18} />} label="CO₂ sparet" value={num(kgSaved * CO2_PER_KG)} unit="kg" />
           <StatTile icon={<Tag size={18} />} label="Varer tilbage i dag" value={String(itemsLeft)} />
 
-          <section className="tile span-4" aria-labelledby="offers-heading">
+          <section className="tile span-2" style={{ alignSelf: "start" }} aria-labelledby="offers-heading">
             <div className="tile-head">
               <h2 id="offers-heading">Dagens tilbud</h2>
               <span className="muted">{activeOffers.length} aktive</span>
             </div>
             {offers.length === 0 ? (
-              <p className="muted">Ingen tilbud endnu. Snart kan du oprette tilbud her – kunderne ser det i appen med det samme.</p>
+              <p className="muted">Ingen tilbud endnu. Opret det første til højre – kunderne ser det i appen med det samme.</p>
             ) : (
               <ul className="offers">
                 {offers.map((o) => <OfferCard key={o.id} offer={o} />)}
               </ul>
             )}
+          </section>
+
+          <section className="tile span-2" aria-labelledby="new-offer">
+            <div className="tile-head">
+              <h2 id="new-offer">Nyt tilbud</h2>
+              <span className="icon" aria-hidden="true"><Plus size={18} /></span>
+            </div>
+            <CreateOfferForm storeId={store.id} onCreated={(o) => setOffers((p) => [o, ...p])} />
           </section>
         </div>
       </main>
