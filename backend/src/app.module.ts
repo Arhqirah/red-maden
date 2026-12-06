@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth';
 import { ENTITIES } from './entities';
+import { StoresController, StoresService } from './stores';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { ENTITIES } from './entities';
     TypeOrmModule.forFeature(ENTITIES),
     AuthModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, StoresController],
+  providers: [StoresService],
 })
 export class AppModule {}
