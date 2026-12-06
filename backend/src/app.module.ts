@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth';
 import { ENTITIES } from './entities';
 import { OffersController } from './offers';
+import { ReservationsController } from './reservations';
 import { StoresController, StoresService } from './stores';
 
 @Module({
@@ -19,7 +20,7 @@ import { StoresController, StoresService } from './stores';
     TypeOrmModule.forFeature(ENTITIES),
     AuthModule,
   ],
-  controllers: [AppController, StoresController, OffersController],
+  controllers: [AppController, StoresController, OffersController, ReservationsController],
   providers: [StoresService],
 })
 export class AppModule {}
