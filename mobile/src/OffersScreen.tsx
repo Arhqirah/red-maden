@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { Clock, MapPin, ShoppingBag } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
@@ -49,12 +50,15 @@ export function OffersScreen({ onReserved }: { onReserved: () => void }) {
         method: 'POST',
         body: JSON.stringify({ quantity: 1 }),
       });
+      // Haptik kun ved meningsfulde øjeblikke – og i samme øjeblik som beskeden (Apple: "harmony")
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       Alert.alert(
         'Reserveret',
         `Vis koden ${r.pickupCode} i ${offer.store?.name ?? 'butikken'} mellem ${time(offer.pickupStart)} og ${time(offer.pickupEnd)}.`,
       );
       onReserved();
     } catch (err) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       Alert.alert('Kunne ikke reservere', (err as Error).message);
     }
   }

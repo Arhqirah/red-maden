@@ -1,7 +1,9 @@
+import * as Haptics from 'expo-haptics';
 import { CheckCircle2, Clock, Leaf, PiggyBank, Sprout, XCircle } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { Reservation, Stats, api, time } from './api';
+import { SpringIn } from './motion';
 import { colors, s } from './theme';
 
 export function ReservationsScreen() {
@@ -40,6 +42,7 @@ export function ReservationsScreen() {
           style: 'destructive',
           onPress: async () => {
             await api(`/reservations/${r.id}/cancel`, { method: 'PATCH' });
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
             load();
           },
         },
@@ -76,7 +79,9 @@ export function ReservationsScreen() {
       }
       renderItem={({ item }) =>
         item.status === 'RESERVED' ? (
-          <Ticket reservation={item} onCancel={() => confirmCancel(item)} />
+          <SpringIn>
+            <Ticket reservation={item} onCancel={() => confirmCancel(item)} />
+          </SpringIn>
         ) : (
           <View style={[s.tile, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
             {item.status === 'PICKED_UP' ? (

@@ -64,7 +64,7 @@ export const s = StyleSheet.create({
     paddingHorizontal: 16,
   },
   buttonText: { color: 'white', fontWeight: '700', fontSize: 16 },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] }, // feedback i det øjeblik man trykker
   price: {
     alignSelf: 'flex-start',
     backgroundColor: colors.price,
