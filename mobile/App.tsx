@@ -5,6 +5,7 @@ import { Platform, Pressable, StatusBar as RNStatusBar, Text, View } from 'react
 import { loadToken, saveToken } from './src/api';
 import { LoginScreen } from './src/LoginScreen';
 import { OffersScreen } from './src/OffersScreen';
+import { ReservationsScreen } from './src/ReservationsScreen';
 import { colors, s } from './src/theme';
 
 type Tab = 'offers' | 'reservations';
@@ -49,8 +50,7 @@ export default function App() {
             {tab === 'offers' ? (
               <OffersScreen onReserved={() => setTab('reservations')} />
             ) : (
-              // Mine reservationer bygges i næste commit
-              <Text style={[s.muted, { padding: 16 }]}>Kommer snart.</Text>
+              <ReservationsScreen />
             )}
           </View>
 
