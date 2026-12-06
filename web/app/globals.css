@@ -42,9 +42,10 @@ body {
 main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
 
 h1, h2, h3, p { margin: 0; }
-h1 { font-size: 1.5rem; font-weight: 750; letter-spacing: -0.02em; }
+/* Apple: tracking og leading følger størrelsen – stram på store overskrifter, løs på lille tekst */
+h1 { font-size: 1.5rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; }
 h2 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
-.muted { color: var(--muted); font-size: 0.875rem; }
+.muted { color: var(--muted); font-size: 0.875rem; letter-spacing: 0.01em; }
 .error { color: var(--danger); font-weight: 600; font-size: 0.9rem; }
 
 svg { flex: none; }
@@ -78,7 +79,8 @@ label { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; }
   transition: transform 150ms var(--ease), background-color 150ms var(--ease);
 }
 .btn:hover { background: #2238a8; }
-.btn:active { transform: scale(0.98); }
+/* Apple: feedback i samme øjeblik man trykker – ikke først når man slipper */
+.btn:active { transform: scale(0.97); transition-duration: 100ms; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 .btn.subtle { background: transparent; color: var(--ink); white-space: nowrap; }
 .btn.subtle:hover { background: var(--hairline); }
@@ -90,7 +92,22 @@ label { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Topbar ---------- */
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  /* Apple-"materiale": gennemsigtig topbar, indholdet scroller under den */
+  position: sticky; top: 0; z-index: 5;
+  margin: -24px -20px 20px;
+  padding: 16px 20px;
+  background: rgba(244, 244, 241, 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); /* Safari */
+  backdrop-filter: blur(24px) saturate(180%);
+}
+/* Blød "scroll edge" i stedet for en hård streg under topbaren */
+.topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px;
+  background: linear-gradient(rgba(244, 244, 241, 0.72), transparent);
+  pointer-events: none;
+}
 .brand { display: flex; align-items: center; gap: 12px; }
 .logo {
   width: 40px; height: 40px; border-radius: 12px;
@@ -219,6 +236,24 @@ label { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; }
 .login .tile { padding: 32px; }
 .login h1 { font-size: 1.75rem; margin: 16px 0 6px; }
 
+/* ---------- Tilgængelighed: respektér brugerens systemindstillinger ---------- */
+
+/* Mindre bevægelse: ingen skalering eller "pop" – kun en blød fade, så feedbacken bevares */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .btn:active { transform: none; }
+  .done { animation: fade 200ms ease-out; }
+  .bar > span { transition: none; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Mindre gennemsigtighed: massiv topbar uden blur */
+@media (prefers-reduced-transparency: reduce) {
+  .topbar, .topbar::after { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Øget kontrast: tydelige kanter og mørkere sekundær tekst */
+@media (prefers-contrast: more) {
+  .tile { box-shadow: none; border: 1.5px solid var(--ink); }
+  .muted { color: var(--ink); }
+  .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1.5px solid var(--ink); }
 }
