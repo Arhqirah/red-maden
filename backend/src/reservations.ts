@@ -12,13 +12,18 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsInt, Max, Min } from 'class-validator';
+import { IsInt, IsString, Max, Min } from 'class-validator';
 import { DataSource, Repository } from 'typeorm';
 import { AuthGuard, CurrentUser, JwtUser, Roles } from './auth/auth.guard';
 import { Offer, Reservation } from './entities';
+import { StoresService } from './stores';
 
 class ReserveDto {
   @IsInt() @Min(1) @Max(10) quantity: number;
+}
+
+class PickupDto {
+  @IsString() code: string;
 }
 
 @Controller()
@@ -26,6 +31,7 @@ export class ReservationsController {
   constructor(
     @InjectRepository(Reservation) private reservations: Repository<Reservation>,
     private dataSource: DataSource,
+    private stores: StoresService,
   ) {}
 
   /**
@@ -105,4 +111,39 @@ export class ReservationsController {
 
     return r;
   }
+
+  /** Web-dashboardet: butikkens reservationer */
+  @Get('stores/:id/reservations')
+  @UseGuards(AuthGuard)
+  @Roles('STORE_OWNER')
+  async forStore(@Param('id', ParseIntPipe) storeId: number, @CurrentUser() user: JwtUser) {
+    await this.stores.assertOwner(storeId, user.id);
+    return this.reservations.find({
+      where: { offer: { storeId } },
+      relations: { offer: true, user: true },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  /** Butikken bekræfter afhentning med kundens 4-cifrede kode */
+  @Post('reservations/:id/pickup')
+  @UseGuards(AuthGuard)
+  @Roles('STORE_OWNER')
+  async pickup(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: PickupDto,
+    @CurrentUser() user: JwtUser,
+  ) {
+    const r = await this.reservations.findOne({ where: { id }, relations: { offer: true, user: true } });
+    if (!r) throw new NotFoundException();
+    await this.stores.assertOwner(r.offer.storeId, user.id);
+    if (r.status !== 'RESERVED') throw new BadRequestException('Reservationen er ikke aktiv');
+    if (r.pickupCode !== dto.code) throw new BadRequestException('Forkert kode');
+
+    r.status = 'PICKED_UP';
+    r.pickedUpAt = new Date();
+    await this.reservations.save(r);
+    return r;
+  }
+
 }
