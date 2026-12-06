@@ -1,6 +1,6 @@
 import { CheckCircle2, Clock, Leaf, PiggyBank, Sprout, XCircle } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { Reservation, Stats, api, time } from './api';
 import { colors, s } from './theme';
 
@@ -24,9 +24,27 @@ export function ReservationsScreen() {
     load();
   }, [load]);
 
-  async function cancel(id: number) {
-    await api(`/reservations/${id}/cancel`, { method: 'PATCH' });
-    load();
+  /**
+   * Annullering kan ikke fortrydes – varen går videre til andre kunder.
+   * Derfor beder vi om bekræftelse (Apples "Agency"-princip: bekræft kun ved
+   * handlinger, der ikke kan gøres om – ikke ved alt, så folk ikke klikker blindt).
+   */
+  function confirmCancel(r: Reservation) {
+    Alert.alert(
+      'Annullér reservation?',
+      `${r.quantity} × ${r.offer.title} bliver frigivet til andre kunder. Det kan ikke fortrydes.`,
+      [
+        { text: 'Behold', style: 'cancel' },
+        {
+          text: 'Annullér',
+          style: 'destructive',
+          onPress: async () => {
+            await api(`/reservations/${r.id}/cancel`, { method: 'PATCH' });
+            load();
+          },
+        },
+      ],
+    );
   }
 
   const fmt = (n: number) => n.toLocaleString('da-DK', { maximumFractionDigits: 1 });
@@ -58,7 +76,7 @@ export function ReservationsScreen() {
       }
       renderItem={({ item }) =>
         item.status === 'RESERVED' ? (
-          <Ticket reservation={item} onCancel={() => cancel(item.id)} />
+          <Ticket reservation={item} onCancel={() => confirmCancel(item)} />
         ) : (
           <View style={[s.tile, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
             {item.status === 'PICKED_UP' ? (
