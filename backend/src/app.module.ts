@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
+import { AuthModule } from './auth/auth';
 import { ENTITIES } from './entities';
 
 @Module({
@@ -14,6 +15,7 @@ import { ENTITIES } from './entities';
       synchronize: true, // opretter tabellerne automatisk – kun til udvikling
     }),
     TypeOrmModule.forFeature(ENTITIES),
+    AuthModule,
   ],
   controllers: [AppController],
 })

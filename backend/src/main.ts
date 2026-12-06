@@ -1,10 +1,13 @@
 import 'reflect-metadata';
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableCors();
+  // Validerer alle request bodies ud fra DTO'erne (class-validator)
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   const port = process.env.PORT ?? 3000;
   // 0.0.0.0 så telefonen på samme wifi kan nå API'et
   await app.listen(port, '0.0.0.0');
