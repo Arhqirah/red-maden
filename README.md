@@ -77,6 +77,7 @@ Appen finder selv computerens IP. Hvis den ikke kan forbinde, så opret `mobile/
 - **Race conditions:** reservationer bruger en transaktion og en betinget UPDATE, så den sidste vare ikke kan sælges to gange (`backend/src/reservations.ts`).
 - **Dataminimering:** vi gemmer kun e-mail og navn, ingen position eller tracking.
 - **Ret til sletning (GDPR):** `DELETE /users/me` sletter brugeren og alle reservationer.
+- **Bekræft før det ikke kan fortrydes:** annullering kræver bekræftelse – men kun der, så dialoger ikke bliver noget man klikker forbi.
 - **Ingen dark patterns:** "x tilbage" er altid det rigtige tal, og der er ingen falske nedtællinger.
 - **Let design:** systemskrifttyper i stedet for webfonts (0 KB fonte), ingen tunge billeder og realtid via WebSockets i stedet for konstant polling.
 - **Impact:** CO₂-faktoren i `reservations.ts` er et bud, så find en kilde til rapporten.
@@ -98,6 +99,24 @@ Designsystemet er lavet med skill'et [ui-ux-pro-max](https://github.com/nextleve
 | Primær    | `#2B44C4` | Knapper og handlinger            |
 | Pris      | `#FFD43B` | Prismærker, kode, aktiv fane     |
 | Fejl      | `#B42318` | Fejl                             |
+
+## Apple-designprincipper
+Inspireret af Apples WWDC-talks (*Designing Fluid Interfaces* og *Principles of Great Design*),
+via skill'et [apple-design](https://github.com/emilkowalski/skills/tree/main/skills/apple-design).
+
+| Princip | Hvor i koden |
+|---------|--------------|
+| **Response:** feedback i det øjeblik man trykker | Knapper skaleres til 0,97 ved tryk (`web/app/globals.css`, `mobile/src/theme.ts`) |
+| **Materialer:** gennemsigtigt "chrome" med indhold under | Topbaren på webben og fanebjælken i appen (`expo-blur`) slører indholdet bagved |
+| **Springs i stedet for faste animationer** | `appleSpring(response, dampingRatio)` i `mobile/src/motion.tsx` omregner Apples to tal til React Natives fysik |
+| **Multimodal feedback:** haptik kun ved vigtige øjeblikke | Vibration ved reservation, fejl og annullering (`expo-haptics`) |
+| **Agency:** bekræft kun det, der ikke kan fortrydes | Dialog før en reservation annulleres |
+| **Typografi:** tracking og leading følger størrelsen | Stram på store overskrifter, let positiv på lille tekst |
+
+**Respekt for brugerens indstillinger:**
+- *Reducer bevægelse* giver en blød fade i stedet for bevægelse.
+- *Reducer gennemsigtighed* giver massive flader uden blur.
+- *Øget kontrast* (web) giver tydelige kanter og mørkere tekst.
 
 ## Tilgængelighed (WCAG 2.1 AA)
 **Kontrast** (krav: 4,5:1 til tekst og 3:1 til UI-kanter)
