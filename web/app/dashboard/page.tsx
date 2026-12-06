@@ -3,6 +3,7 @@
 import { Croissant, Leaf, LogOut, Plus, ShoppingBag, Sprout, Tag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { Counter } from "@/components/Counter";
 import { CreateOfferForm } from "@/components/CreateOfferForm";
 import { CreateStoreForm } from "@/components/CreateStoreForm";
 import { OfferCard } from "@/components/OfferCard";
@@ -64,6 +65,7 @@ export default function DashboardPage() {
 
   return (
     <>
+      <a href="#disk" className="skip">Gå til udlevering</a>
       <main>
         <header className="topbar">
           <div className="brand">
@@ -79,6 +81,8 @@ export default function DashboardPage() {
         </header>
 
         <div className="bento">
+          <Counter waiting={waiting} newIds={[]} onDone={() => loadData(store)} />
+
           <StatTile icon={<Sprout size={18} />} label="Mad reddet" value={num(kgSaved)} unit="kg" />
           <StatTile icon={<ShoppingBag size={18} />} label="Venter på afhentning" value={String(waiting.length)} />
           <StatTile icon={<Leaf size={18} />} label="CO₂ sparet" value={num(kgSaved * CO2_PER_KG)} unit="kg" />
