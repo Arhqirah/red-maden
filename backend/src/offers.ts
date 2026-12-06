@@ -16,6 +16,7 @@ import { IsDate, IsInt, IsNumber, IsOptional, IsString, Min } from 'class-valida
 import { MoreThan, Repository } from 'typeorm';
 import { AuthGuard, CurrentUser, JwtUser, Roles } from './auth/auth.guard';
 import { Offer } from './entities';
+import { EventsGateway } from './events.gateway';
 import { StoresService } from './stores';
 
 class CreateOfferDto {
@@ -40,6 +41,7 @@ export class OffersController {
   constructor(
     @InjectRepository(Offer) private offers: Repository<Offer>,
     private stores: StoresService,
+    private events: EventsGateway,
   ) {}
 
   /** Appen: alle aktive tilbud der stadig kan hentes */
@@ -66,6 +68,7 @@ export class OffersController {
       this.offers.create({ ...dto, quantityLeft: dto.quantity }),
     );
     const offer = await this.offers.findOne({ where: { id: saved.id }, relations: { store: true } });
+    this.events.offerChanged('offer.created', offer);
     return offer;
   }
 
@@ -80,7 +83,9 @@ export class OffersController {
     const offer = await this.findOwned(id, user.id);
     Object.assign(offer, dto);
     offer.status = offer.quantityLeft > 0 ? 'ACTIVE' : 'SOLD_OUT';
-    return this.offers.save(offer);
+    const saved = await this.offers.save(offer);
+    this.events.offerChanged('offer.updated', saved);
+    return saved;
   }
 
   @Delete('offers/:id')
@@ -89,7 +94,9 @@ export class OffersController {
   async remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: JwtUser) {
     const offer = await this.findOwned(id, user.id);
     offer.status = 'EXPIRED';
-    return this.offers.save(offer);
+    const saved = await this.offers.save(offer);
+    this.events.offerChanged('offer.updated', saved);
+    return saved;
   }
 
   private async findOwned(id: number, userId: number) {

@@ -16,6 +16,7 @@ import { IsInt, IsString, Max, Min } from 'class-validator';
 import { DataSource, Repository } from 'typeorm';
 import { AuthGuard, CurrentUser, JwtUser, Roles } from './auth/auth.guard';
 import { Offer, Reservation } from './entities';
+import { EventsGateway } from './events.gateway';
 import { StoresService } from './stores';
 
 /**
@@ -38,6 +39,7 @@ export class ReservationsController {
     @InjectRepository(Reservation) private reservations: Repository<Reservation>,
     private dataSource: DataSource,
     private stores: StoresService,
+    private events: EventsGateway,
   ) {}
 
   /**
@@ -86,6 +88,8 @@ export class ReservationsController {
       where: { id: reservation.saved.id },
       relations: { offer: { store: true }, user: true },
     });
+    this.events.offerChanged('offer.updated', reservation.offer);
+    this.events.reservationChanged('reservation.created', reservation.offer.storeId, full);
     return full;
   }
 
@@ -115,6 +119,8 @@ export class ReservationsController {
       await db.save(r);
     });
 
+    this.events.offerChanged('offer.updated', r.offer);
+    this.events.reservationChanged('reservation.updated', r.offer.storeId, r);
     return r;
   }
 
@@ -149,6 +155,7 @@ export class ReservationsController {
     r.status = 'PICKED_UP';
     r.pickedUpAt = new Date();
     await this.reservations.save(r);
+    this.events.reservationChanged('reservation.updated', r.offer.storeId, r);
     return r;
   }
 

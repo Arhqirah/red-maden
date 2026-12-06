@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth';
 import { ENTITIES } from './entities';
+import { EventsGateway } from './events.gateway';
 import { OffersController } from './offers';
 import { ReservationsController } from './reservations';
 import { StoresController, StoresService } from './stores';
@@ -21,6 +22,6 @@ import { StoresController, StoresService } from './stores';
     AuthModule,
   ],
   controllers: [AppController, StoresController, OffersController, ReservationsController],
-  providers: [StoresService],
+  providers: [StoresService, EventsGateway],
 })
 export class AppModule {}
