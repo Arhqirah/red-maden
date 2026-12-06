@@ -2,6 +2,7 @@ import {
   Body,
   ConflictException,
   Controller,
+  Delete,
   Get,
   Injectable,
   Module,
@@ -92,6 +93,14 @@ export class AuthController {
   @UseGuards(AuthGuard)
   me(@CurrentUser() user: JwtUser) {
     return this.users.findOneBy({ id: user.id });
+  }
+
+  /** GDPR: brugeren kan selv slette sin konto og alle sine data */
+  @Delete('users/me')
+  @UseGuards(AuthGuard)
+  async deleteMe(@CurrentUser() user: JwtUser) {
+    await this.users.delete(user.id);
+    return { deleted: true };
   }
 }
 
