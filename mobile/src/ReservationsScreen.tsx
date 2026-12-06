@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { Reservation, Stats, api, time } from './api';
 import { SpringIn } from './motion';
-import { colors, s } from './theme';
+import { TAB_BAR_SPACE, colors, s } from './theme';
 
 export function ReservationsScreen() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
@@ -56,7 +56,7 @@ export function ReservationsScreen() {
     <FlatList
       data={reservations}
       keyExtractor={(r) => String(r.id)}
-      contentContainerStyle={{ padding: 16, paddingTop: 8 }}
+      contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: TAB_BAR_SPACE }}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
       ListHeaderComponent={
         stats ? (

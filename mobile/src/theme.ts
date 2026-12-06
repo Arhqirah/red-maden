@@ -19,6 +19,9 @@ export const colors = {
   hairline: '#e6e6e1',
 };
 
+/** Plads i bunden af lister, så det sidste kort kan scrolle fri af den flydende fanebjælke */
+export const TAB_BAR_SPACE = 120;
+
 export const mono = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 
 const shadow = Platform.select({

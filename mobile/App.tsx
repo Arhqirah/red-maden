@@ -1,9 +1,11 @@
+import { BlurTargetView, BlurView } from 'expo-blur';
 import { StatusBar } from 'expo-status-bar';
 import { LogOut, Store, Ticket } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { Platform, Pressable, StatusBar as RNStatusBar, Text, View } from 'react-native';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
 import { loadToken, saveToken } from './src/api';
 import { LoginScreen } from './src/LoginScreen';
+import { useReduceTransparency } from './src/motion';
 import { OffersScreen } from './src/OffersScreen';
 import { ReservationsScreen } from './src/ReservationsScreen';
 import { colors, s } from './src/theme';
@@ -13,6 +15,8 @@ type Tab = 'offers' | 'reservations';
 export default function App() {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const [tab, setTab] = useState<Tab>('offers');
+  const reduceTransparency = useReduceTransparency();
+  const contentRef = useRef<ComponentRef<typeof View>>(null); // det indhold fanebjælken slører (Android)
 
   useEffect(() => {
     loadToken().then((t) => setLoggedIn(!!t));
@@ -46,22 +50,41 @@ export default function App() {
             </Pressable>
           </View>
 
-          <View style={{ flex: 1 }}>
+          <BlurTargetView ref={contentRef} style={{ flex: 1 }}>
             {tab === 'offers' ? (
               <OffersScreen onReserved={() => setTab('reservations')} />
             ) : (
               <ReservationsScreen />
             )}
-          </View>
+          </BlurTargetView>
 
-          {/* Flydende tab-bar i bento-stil */}
-          <View style={{ paddingHorizontal: 16, paddingBottom: Platform.OS === 'ios' ? 28 : 12, paddingTop: 4 }}>
-            <View
-              accessibilityRole="tablist"
-              style={{ flexDirection: 'row', backgroundColor: colors.ink, borderRadius: 22, padding: 6, gap: 6 }}
-            >
-              <TabButton label="Tilbud" icon={Store} active={tab === 'offers'} onPress={() => setTab('offers')} />
-              <TabButton label="Reservationer" icon={Ticket} active={tab === 'reservations'} onPress={() => setTab('reservations')} />
+          {/*
+            Flydende tab-bar som Apple-"materiale": listen scroller under den, og den slører
+            indholdet bagved. Med "Reducer gennemsigtighed" bliver den massiv i stedet.
+          */}
+          <View
+            style={{ position: 'absolute', left: 16, right: 16, bottom: Platform.OS === 'ios' ? 28 : 12 }}
+          >
+            <View accessibilityRole="tablist" style={{ borderRadius: 22, overflow: 'hidden' }}>
+              {/* Lag 1: blur af indholdet bagved */}
+              {!reduceTransparency && (
+                <BlurView
+                  tint="dark"
+                  intensity={60}
+                  blurMethod="dimezisBlurViewSdk31Plus"
+                  blurTarget={contentRef}
+                  style={StyleSheet.absoluteFill}
+                />
+              )}
+              {/* Lag 2: mørk tone, så teksten altid har mindst 4,5:1 i kontrast – uanset hvad der scroller forbi */}
+              <View
+                style={[StyleSheet.absoluteFill, { backgroundColor: reduceTransparency ? colors.ink : 'rgba(22, 23, 29, 0.85)' }]}
+              />
+              {/* Lag 3: selve fanerne */}
+              <View style={{ flexDirection: 'row', padding: 6, gap: 6 }}>
+                <TabButton label="Tilbud" icon={Store} active={tab === 'offers'} onPress={() => setTab('offers')} />
+                <TabButton label="Reservationer" icon={Ticket} active={tab === 'reservations'} onPress={() => setTab('reservations')} />
+              </View>
             </View>
           </View>
         </>

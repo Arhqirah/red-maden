@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { io } from 'socket.io-client';
 import { API_URL, Offer, api, time } from './api';
-import { colors, s } from './theme';
+import { TAB_BAR_SPACE, colors, s } from './theme';
 
 export function OffersScreen({ onReserved }: { onReserved: () => void }) {
   const [offers, setOffers] = useState<Offer[]>([]);
@@ -67,7 +67,7 @@ export function OffersScreen({ onReserved }: { onReserved: () => void }) {
     <FlatList
       data={offers}
       keyExtractor={(o) => String(o.id)}
-      contentContainerStyle={{ padding: 16, paddingTop: 8 }}
+      contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: TAB_BAR_SPACE }}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
       ListEmptyComponent={
         <View style={s.tile}>

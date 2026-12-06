@@ -5,9 +5,9 @@ import { AccessibilityInfo, Animated } from 'react-native';
 export function useReduceMotion() {
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduce);
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduce).catch(() => {});
     const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-    return () => sub.remove();
+    return () => sub?.remove();
   }, []);
   return reduce;
 }
@@ -42,4 +42,19 @@ export function SpringIn({ children }: { children: React.ReactNode }) {
   const translateY = reduce ? 0 : progress.interpolate({ inputRange: [0, 1], outputRange: [16, 0] });
 
   return <Animated.View style={{ opacity: progress, transform: [{ translateY }] }}>{children}</Animated.View>;
+}
+
+/**
+ * Følger "Reducer gennemsigtighed" – så bruger vi massive flader i stedet for blur.
+ * Indstillingen findes kun på iOS; andre steder falder vi tilbage til "nej".
+ */
+export function useReduceTransparency() {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    if (typeof AccessibilityInfo.isReduceTransparencyEnabled !== 'function') return;
+    AccessibilityInfo.isReduceTransparencyEnabled().then(setReduce).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceTransparencyChanged', setReduce);
+    return () => sub?.remove();
+  }, []);
+  return reduce;
 }
