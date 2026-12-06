@@ -18,6 +18,12 @@ import { AuthGuard, CurrentUser, JwtUser, Roles } from './auth/auth.guard';
 import { Offer, Reservation } from './entities';
 import { StoresService } from './stores';
 
+/**
+ * kg CO2e pr. kg madspild der undgås.
+ * Tallet er et bud – find en kilde I kan henvise til i rapporten (fx Concito eller WRAP).
+ */
+const CO2_PER_KG_FOOD = 2.5;
+
 class ReserveDto {
   @IsInt() @Min(1) @Max(10) quantity: number;
 }
@@ -146,4 +152,26 @@ export class ReservationsController {
     return r;
   }
 
+  /** Impact: hvor meget mad (og CO2) har brugeren reddet? */
+  @Get('stats/me')
+  @UseGuards(AuthGuard)
+  async stats(@CurrentUser() user: JwtUser) {
+    const picked = await this.reservations.find({
+      where: { userId: user.id, status: 'PICKED_UP' },
+      relations: { offer: true },
+    });
+    const kgSaved = picked.reduce((sum, r) => sum + r.quantity * r.offer.weightKg, 0);
+    const moneySaved = picked.reduce(
+      (sum, r) => sum + r.quantity * (r.offer.originalPrice - r.offer.price),
+      0,
+    );
+    return {
+      pickups: picked.length,
+      kgSaved: round(kgSaved),
+      co2SavedKg: round(kgSaved * CO2_PER_KG_FOOD),
+      moneySaved: round(moneySaved),
+    };
+  }
 }
+
+const round = (n: number) => Math.round(n * 10) / 10;
