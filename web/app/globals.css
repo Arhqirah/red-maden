@@ -1,0 +1,224 @@
+/*
+ * Red Maden – designsystem v2 (bento)
+ * Genereret med ui-ux-pro-max (stil: Bento Box Grid) og tilpasset brandet:
+ * neutral baggrund, hvide moduler, én mørk "disk"-flise, gul pris og blå handling.
+ * Alle farvepar er tjekket mod WCAG 2.1 AA (se README).
+ */
+@import "@fontsource-variable/plus-jakarta-sans";
+
+:root {
+  --bg: #f4f4f1;
+  --card: #ffffff;
+  --ink: #16171d;        /* tekst + mørk flise */
+  --ink-2: #26272f;      /* felter på mørk flise */
+  --muted: #5f6170;      /* 6.1:1 på hvid */
+  --primary: #2b44c4;    /* handlinger (7.7:1 med hvid tekst) */
+  --primary-tint: #e8ecfb;
+  --price: #ffd43b;      /* prismærke */
+  --danger: #b42318;
+  --border: #8a8c99;     /* inputkanter, 3.3:1 */
+  --hairline: #e6e6e1;
+
+  --r-tile: 24px;
+  --r-control: 12px;
+  --shadow: 0 1px 2px rgba(22, 23, 29, 0.04), 0 8px 24px rgba(22, 23, 29, 0.06);
+  --gap: 16px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--ink);
+  font-feature-settings: "tnum";
+  -webkit-font-smoothing: antialiased;
+}
+
+main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.5rem; font-weight: 750; letter-spacing: -0.02em; }
+h2 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+.muted { color: var(--muted); font-size: 0.875rem; }
+.error { color: var(--danger); font-weight: 600; font-size: 0.9rem; }
+
+svg { flex: none; }
+
+/* ---------- Kontroller ---------- */
+input, button { font: inherit; color: inherit; }
+
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--card);
+  transition: border-color 150ms var(--ease);
+}
+input:hover { border-color: var(--ink); }
+
+label { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--r-control);
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 150ms var(--ease), background-color 150ms var(--ease);
+}
+.btn:hover { background: #2238a8; }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn.subtle { background: transparent; color: var(--ink); white-space: nowrap; }
+.btn.subtle:hover { background: var(--hairline); }
+
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+.skip { position: absolute; left: -999px; top: 8px; background: var(--card); padding: 8px 12px; border-radius: 8px; z-index: 10; }
+.skip:focus { left: 8px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Topbar ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: var(--price); color: var(--ink);
+}
+.store-name { font-weight: 700; }
+
+/* ---------- Bento-grid ---------- */
+.bento {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: dense;
+}
+.tile {
+  background: var(--card);
+  border-radius: var(--r-tile);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.span-2 { grid-column: span 2; }
+.span-4 { grid-column: span 4; }
+.rows-2 { grid-row: span 2; }
+
+@media (max-width: 980px) {
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .span-4 { grid-column: span 2; }
+}
+@media (max-width: 560px) {
+  /* Nøgletal to og to – resten i fuld bredde */
+  .span-2, .span-4 { grid-column: span 2; }
+  .rows-2 { grid-row: auto; }
+  .tile { padding: 18px; }
+  .stat { min-height: 116px; }
+  .stat .value { font-size: 1.9rem; }
+  .stat .tile-head .icon { display: none; }
+}
+
+.tile-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.tile-head .icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--primary-tint); color: var(--primary);
+}
+
+/* Nøgletal */
+.stat { display: flex; flex-direction: column; justify-content: space-between; min-height: 150px; }
+.stat .value { font-size: 2.4rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1; }
+.stat .value small { font-size: 1rem; font-weight: 600; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+
+/* ---------- Disken: den mørke flise ---------- */
+.counter { background: var(--ink); color: #fff; }
+.counter .muted { color: #c4c5cf; }               /* 10.4:1 på ink */
+.counter .tile-head .icon { background: var(--ink-2); color: var(--price); }
+.counter .error { color: #ffb4a8; }                /* 9.6:1 på ink */
+
+.code-form { display: flex; gap: 12px; margin-bottom: 10px; }
+.code-input {
+  flex: 1 1 auto; min-width: 0;
+  height: 80px;
+  background: var(--ink-2);
+  border-color: #6b6d7a;
+  color: var(--price);
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 750;
+  letter-spacing: 0.35em;
+  padding-left: 0.35em;
+  text-align: center;
+}
+.code-input::placeholder { color: #6b6d7a; }
+.code-input:hover { border-color: #c4c5cf; }
+.counter :focus-visible { outline-color: var(--price); }
+.code-form .btn { flex: none; min-width: 120px; background: var(--price); color: var(--ink); }
+.code-form .btn:hover { background: #ffdf6b; }
+
+.done {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-radius: var(--r-control);
+  background: rgba(255, 212, 59, 0.12); color: var(--price); font-weight: 600;
+  animation: pop 300ms var(--ease);
+}
+@keyframes pop { from { transform: scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.queue { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 8px; }
+.queue li {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: var(--r-control);
+  background: var(--ink-2);
+}
+.queue .who { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.pill {
+  font-size: 0.75rem; font-weight: 700;
+  padding: 2px 8px; border-radius: 99px;
+  background: var(--price); color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ---------- Formular ---------- */
+.form { display: grid; gap: 14px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form .btn { margin-top: 4px; }
+
+/* ---------- Tilbud ---------- */
+.offers { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.offer {
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  padding: 16px;
+  display: grid; gap: 10px;
+}
+.offer.out { opacity: 0.6; }
+.offer .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.price-row { display: flex; align-items: baseline; gap: 8px; }
+.price { background: var(--price); padding: 2px 10px; border-radius: 8px; font-size: 1.35rem; font-weight: 750; }
+.before { text-decoration: line-through; color: var(--muted); font-size: 0.85rem; }
+.meta { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.85rem; }
+.bar { height: 6px; border-radius: 99px; background: var(--hairline); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--primary); border-radius: 99px; transition: width 300ms var(--ease); }
+
+/* ---------- Login ---------- */
+.login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login { width: 100%; max-width: 420px; }
+.login .tile { padding: 32px; }
+.login h1 { font-size: 1.75rem; margin: 16px 0 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,8 +1,10 @@
 export default function Home() {
   return (
-    <main>
-      <h1>Red Maden</h1>
-      <p>Webdashboard for butikker – kommer snart.</p>
+    <main className="login-wrap">
+      <div className="login tile">
+        <h1>Red Maden</h1>
+        <p className="muted">Webdashboard for butikker – kommer snart.</p>
+      </div>
     </main>
   );
 }
